@@ -12,6 +12,8 @@ class NewsfeedCard extends StatefulWidget {
     required this.date,
     this.numOfLikes = 0,
     this.hasImage = false,
+    this.avatarPath,
+    this.imagePath,
     this.avatarColor = const Color(0xFF4267B2),
   });
 
@@ -20,6 +22,8 @@ class NewsfeedCard extends StatefulWidget {
   final String date;
   final int numOfLikes;
   final bool hasImage;
+  final String? avatarPath;
+  final String? imagePath;
   final Color avatarColor;
 
   @override
@@ -52,7 +56,10 @@ class _NewsfeedCardState extends State<NewsfeedCard> {
           children: [
             Row(
               children: [
-                _ProfileAvatar(name: widget.userName, color: widget.avatarColor),
+                _ProfileAvatar(name: widget.userName, 
+                color: widget.avatarColor,
+                imagePath: widget.avatarPath,
+                 ),
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Column(
@@ -82,7 +89,17 @@ class _NewsfeedCardState extends State<NewsfeedCard> {
             CustomText(widget.postContent, fontSize: 14.sp),
             if (widget.hasImage) ...[
               SizedBox(height: 10.h),
-              const _ImagePlaceholder(),
+              widget.imagePath != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(10.r),
+                      child: Image.asset(
+                        widget.imagePath!,
+                        width: double.infinity,
+                        height: 500.h,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : const _ImagePlaceholder(),
             ],
             SizedBox(height: 10.h),
             Row(
@@ -155,21 +172,34 @@ class _NewsfeedCardState extends State<NewsfeedCard> {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({required this.name, required this.color, this.radius = 22});
+  const _ProfileAvatar({
+    required this.name,
+    required this.color,
+    this.radius = 22,
+    this.imagePath,
+  });
 
   final String name;
   final Color color;
   final double radius;
+  final String? imagePath;
 
   @override
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
       backgroundColor: color.withValues(alpha: 0.12),
-      child: Text(
-        name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
-        style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: radius * 0.8),
-      ),
+      backgroundImage: imagePath != null ? AssetImage(imagePath!) : null,
+      child: imagePath != null
+          ? null
+          : Text(
+              name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.bold,
+                fontSize: radius * 0.8,
+              ),
+            ),
     );
   }
 }
